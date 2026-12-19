@@ -84,6 +84,18 @@ label{color:#8fb9c9;font-size:12px;letter-spacing:.14em;text-transform:uppercase
 .cancel{background:#12222e;color:#dff8ff;margin-top:8px}
 .confirm{background:linear-gradient(90deg,#c81e12,var(--rd));color:#fff;box-shadow:0 0 20px rgba(255,59,48,.55)}
 #toast{position:fixed;left:14px;right:14px;bottom:18px;background:var(--cy);color:#001318;font-weight:900;padding:15px;display:none;z-index:70;text-align:center;box-shadow:0 0 26px rgba(0,229,255,.8);letter-spacing:.05em}
+
+.cli{border:1px solid rgba(0,229,255,.30);border-left:3px solid var(--yl);background:rgba(2,14,24,.85);padding:13px;margin:10px 0;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%)}
+.cli b{font-size:18px}.cli small{color:#8fb9c9;display:block;margin-top:2px}
+.cli .total{font-family:ui-monospace,Consolas,monospace;color:var(--gn);font-weight:900;text-shadow:0 0 10px rgba(57,255,20,.7)}
+.clirow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.clirow button{padding:12px 4px;font-size:14px}
+.wa{background:linear-gradient(90deg,#0ea84f,#25d366);color:#02140a;box-shadow:0 0 16px rgba(37,211,102,.5)}
+.newride{background:linear-gradient(90deg,#00b8d9,var(--cy));color:#001318}
+.minirow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}
+.minirow button{padding:10px 2px;font-size:12px;background:#12222e;color:#dff8ff;border:1px solid rgba(0,229,255,.35)}
+.addcli{background:linear-gradient(90deg,#fff200,var(--yl));color:#000;box-shadow:0 0 20px rgba(255,230,0,.55);margin:10px 0}
+.chip{display:none;background:rgba(255,230,0,.14);border:1px solid var(--yl);color:#fff7ae;padding:9px 12px;margin:8px 0;font-weight:800}
 .hidden{display:none}
 </style>
 </head>
@@ -119,6 +131,14 @@ label{color:#8fb9c9;font-size:12px;letter-spacing:.14em;text-transform:uppercase
 <button onclick="openForm('manutencao')">🔧 Manutenção</button>
 </div>
 
+
+<div class="card">
+<h2>Clientes</h2>
+<input id="cliSearch" type="search" placeholder="🔎 Buscar cliente pelo nome, bairro ou telefone">
+<button class="addcli" onclick="openClientForm()">➕ Cadastrar cliente</button>
+<div id="cliList"></div>
+</div>
+
 <div class="card">
 <h2>Histórico</h2>
 <div id="list"></div>
@@ -134,7 +154,7 @@ label{color:#8fb9c9;font-size:12px;letter-spacing:.14em;text-transform:uppercase
 
 <div class="modal" id="formModal"><div class="sheet">
 <h2 id="formTitle">Lançamento</h2>
-<div id="voiceText" class="sub"></div>
+<div id="voiceText" class="sub"></div><div id="cliChip" class="chip"></div>
 <label>Descrição</label><input id="fDesc" placeholder="Ex.: Centro → Plimec">
 <div id="corridaFields">
 <label>Origem</label><input id="fOrigem"><label>Destino</label><input id="fDestino">
@@ -155,6 +175,25 @@ label{color:#8fb9c9;font-size:12px;letter-spacing:.14em;text-transform:uppercase
 <button class="cancel" onclick="closeModal('confirmModal')">Cancelar</button>
 </div></div>
 
+
+<div class="modal" id="clientModal"><div class="sheet">
+<h2 id="clientTitle">Novo cliente</h2>
+<label>Nome</label><input id="cNome" placeholder="Ex.: Maria do Centro">
+<label>Telefone / WhatsApp</label><input id="cTel" type="tel" inputmode="tel" placeholder="(14) 99999-9999">
+<label>Endereço / bairro</label><input id="cEnd" placeholder="Ex.: Rua X, 123 — Plimec">
+<label>Observação</label><input id="cObs" placeholder="Ex.: paga no Pix, portão azul">
+<button class="save" onclick="saveClient()">Salvar cliente</button>
+<button class="cancel" onclick="closeModal('clientModal')">Cancelar</button>
+</div></div>
+
+<div class="modal" id="clientHistModal"><div class="sheet">
+<h2 id="clientHistTitle">Histórico do cliente</h2>
+<p class="sub" id="clientHistTotal"></p>
+<div id="clientHistList"></div>
+<button class="save" id="clientHistRide">🏍️ Nova corrida para este cliente</button>
+<button class="cancel" onclick="closeModal('clientHistModal')">Fechar</button>
+</div></div>
+
 <div class="modal" id="installModal"><div class="sheet">
 <h2>Instalar o aplicativo</h2>
 <p>Toque nos <b>três pontinhos ⋮</b> do navegador e depois em <b>“Instalar aplicativo”</b> ou <b>“Adicionar à tela inicial”</b>.</p>
@@ -167,7 +206,10 @@ label{color:#8fb9c9;font-size:12px;letter-spacing:.14em;text-transform:uppercase
 <script>
 const KEY='diario-motoqueiro-v1';
 let entries=[]; try{entries=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){entries=[]}
-let period='dia', formType='corrida', clearTarget=null, deferredPrompt=null;
+let period='dia', formType='corrida', clearTarget=null, deferredPrompt=null, confirmAction=null, editingClientId=null, formClientId=null, histClientId=null;
+const CKEY='diario-motoqueiro-clientes-v1';
+let clients=[]; try{clients=JSON.parse(localStorage.getItem(CKEY)||'[]')}catch(e){clients=[]}
+function persistClients(){localStorage.setItem(CKEY,JSON.stringify(clients))}
 const $=id=>document.getElementById(id);
 const money=v=>'R$ '+Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
 function persist(){localStorage.setItem(KEY,JSON.stringify(entries))}
@@ -185,7 +227,7 @@ function render(){
  $('liquido').textContent=money(bruto-comissao-saidas);
  $('bruto').textContent=money(bruto);$('comissao').textContent=money(comissao);$('saidas').textContent=money(saidas);
  $('pixdin').textContent=money(pix)+' / '+money(din);
- $('list').innerHTML=list.length?list.map(e=>`<div class="item"><div><b>${e.type==='corrida'?'🏍️':e.type==='saida'?'💸':'🔧'} ${escapeHtml(e.desc||e.type)}</b><small>${new Date(e.ts).toLocaleString('pt-BR')}${e.pagamento?' • '+e.pagamento:''}${e.km?' • '+e.km+' km':''}${e.proxKm?' • próxima troca '+e.proxKm+' km':''}</small></div><div class="${e.type==='corrida'?'pos':'neg'}">${e.type==='corrida'?'+':'-'} ${money(e.valor)}</div></div>`).join(''):'<p class="sub">Nenhum lançamento ainda. Toque no microfone e fale a primeira corrida.</p>';
+ $('list').innerHTML=list.length?list.map(e=>`<div class="item"><div><b>${e.type==='corrida'?'🏍️':e.type==='saida'?'💸':'🔧'} ${escapeHtml(e.desc||e.type)}</b><small>${new Date(e.ts).toLocaleString('pt-BR')}${e.clientId&&clients.find(c=>c.id===e.clientId)?' • 👤 '+escapeHtml(clients.find(c=>c.id===e.clientId).nome):''}${e.pagamento?' • '+e.pagamento:''}${e.km?' • '+e.km+' km':''}${e.proxKm?' • próxima troca '+e.proxKm+' km':''}</small></div><div class="${e.type==='corrida'?'pos':'neg'}">${e.type==='corrida'?'+':'-'} ${money(e.valor)}</div></div>`).join(''):'<p class="sub">Nenhum lançamento ainda. Toque no microfone e fale a primeira corrida.</p>';
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{period=b.dataset.period;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));render()});
@@ -198,6 +240,10 @@ function openForm(type,prefill={}){
  $('fDesc').value=prefill.desc||'';$('fOrigem').value=prefill.origem||'';$('fDestino').value=prefill.destino||'';
  $('fPag').value=prefill.pagamento||'pix';$('fValor').value=prefill.valor||'';
  $('fKm').value=prefill.km||'';$('fProx').value=prefill.proxKm||'';
+ formClientId=prefill.clientId||null;
+ const fc=clients.find(c=>c.id===formClientId);
+ $('cliChip').style.display=fc?'block':'none';
+ $('cliChip').textContent=fc?('👤 Cliente: '+fc.nome):'';
  $('formModal').classList.add('open');
 }
 function closeModal(id){$(id).classList.remove('open')}
@@ -206,11 +252,11 @@ function saveEntry(){
  let desc=$('fDesc').value.trim();
  if(formType==='corrida'&&!desc&&($('fOrigem').value||$('fDestino').value))desc=$('fOrigem').value.trim()+' → '+$('fDestino').value.trim();
  if(!desc)desc=formType;
- entries.push({id:Date.now(),ts:Date.now(),type:formType,desc,origem:$('fOrigem').value.trim(),destino:$('fDestino').value.trim(),pagamento:formType==='corrida'?$('fPag').value:'',valor,km:$('fKm').value,proxKm:$('fProx').value});
- persist();closeModal('formModal');render();toast('Salvo! ✅');
+ entries.push({id:Date.now(),ts:Date.now(),type:formType,clientId:formType==='corrida'?formClientId:null,desc,origem:$('fOrigem').value.trim(),destino:$('fDestino').value.trim(),pagamento:formType==='corrida'?$('fPag').value:'',valor,km:$('fKm').value,proxKm:$('fProx').value});
+ persist();closeModal('formModal');render();renderClients();toast('Salvo! ✅');
 }
 function askClear(p){
- clearTarget=p;
+ confirmAction=null;clearTarget=p;
  const list=entries.filter(e=>inPeriod(e,p));
  const total=list.reduce((s,e)=>s+e.valor,0);
  const names={dia:'o dia',semana:'a semana',mes:'o mês',tudo:'TUDO'};
@@ -219,7 +265,74 @@ function askClear(p){
  $('confirmYes').style.display=list.length?'block':'none';
  $('confirmModal').classList.add('open');
 }
-$('confirmYes').onclick=()=>{entries=entries.filter(e=>!inPeriod(e,clearTarget));persist();closeModal('confirmModal');render();toast('Histórico apagado.')};
+$('confirmYes').onclick=()=>{if(confirmAction){const a=confirmAction;confirmAction=null;a()}else{entries=entries.filter(e=>!inPeriod(e,clearTarget));persist();render();toast('Histórico apagado.')}closeModal('confirmModal')};
+
+
+// Clientes
+function clientRides(id){return entries.filter(e=>e.type==='corrida'&&e.clientId===id).sort((a,b)=>b.ts-a.ts)}
+function clientTotal(id){return clientRides(id).reduce((s,e)=>s+e.valor,0)}
+function waLink(tel){let d=String(tel||'').replace(/\D/g,'');if(d.length===10||d.length===11)d='55'+d;return 'https://wa.me/'+d}
+function renderClients(){
+ const q=($('cliSearch').value||'').toLowerCase().trim();
+ const list=clients.filter(c=>!q||(c.nome+' '+c.tel+' '+c.endereco+' '+c.obs).toLowerCase().includes(q))
+   .sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));
+ $('cliList').innerHTML=list.length?list.map(c=>{
+  const rides=clientRides(c.id);
+  return `<div class="cli"><b>👤 ${escapeHtml(c.nome)}</b>
+  <small>📱 ${escapeHtml(c.tel||'sem telefone')}${c.endereco?' • 📍 '+escapeHtml(c.endereco):''}</small>
+  ${c.obs?`<small>📝 ${escapeHtml(c.obs)}</small>`:''}
+  <small>${rides.length} corrida(s) • já gastou <span class="total">${money(clientTotal(c.id))}</span></small>
+  <div class="clirow">
+   <button class="wa" onclick="window.open('${waLink(c.tel)}','_blank')">💬 WhatsApp</button>
+   <button class="newride" onclick="rideForClient(${c.id})">🏍️ Corrida</button>
+  </div>
+  <div class="minirow">
+   <button onclick="openClientHist(${c.id})">Histórico</button>
+   <button onclick="openClientForm(${c.id})">Editar</button>
+   <button onclick="askDeleteClient(${c.id})">Apagar</button>
+  </div></div>`}).join('')
+  :'<p class="sub">Nenhum cliente ainda. Toque em Cadastrar cliente e salve nome, WhatsApp e endereço de quem chama sempre.</p>';
+}
+$('cliSearch').addEventListener('input',renderClients);
+function openClientForm(id){
+ editingClientId=id||null;
+ const c=clients.find(x=>x.id===id);
+ $('clientTitle').textContent=c?'Editar cliente':'Novo cliente';
+ $('cNome').value=c?c.nome:'';$('cTel').value=c?c.tel:'';$('cEnd').value=c?c.endereco:'';$('cObs').value=c?c.obs:'';
+ $('clientModal').classList.add('open');
+}
+function saveClient(){
+ const nome=$('cNome').value.trim();
+ if(!nome){toast('Coloca o nome do cliente.');return}
+ const data={nome,tel:$('cTel').value.trim(),endereco:$('cEnd').value.trim(),obs:$('cObs').value.trim()};
+ if(editingClientId){Object.assign(clients.find(c=>c.id===editingClientId),data)}
+ else clients.push({id:Date.now(),ts:Date.now(),...data});
+ persistClients();closeModal('clientModal');renderClients();toast('Cliente salvo! ✅');
+}
+function askDeleteClient(id){
+ const c=clients.find(x=>x.id===id);if(!c)return;
+ const rides=clientRides(id);
+ $('confirmTitle').textContent='Apagar '+c.nome+'?';
+ $('confirmText').textContent='O cadastro sai da lista. As '+rides.length+' corrida(s) dele continuam no histórico geral, somando '+money(clientTotal(id))+'.';
+ $('confirmYes').style.display='block';
+ confirmAction=()=>{clients=clients.filter(x=>x.id!==id);persistClients();renderClients();render();toast('Cliente apagado.')};
+ $('confirmModal').classList.add('open');
+}
+function rideForClient(id){
+ const c=clients.find(x=>x.id===id);if(!c)return;
+ closeModal('clientHistModal');
+ openForm('corrida',{clientId:id,desc:'Corrida — '+c.nome,origem:c.endereco||''});
+}
+function openClientHist(id){
+ const c=clients.find(x=>x.id===id);if(!c)return;
+ histClientId=id;
+ const rides=clientRides(id);
+ $('clientHistTitle').textContent='👤 '+c.nome;
+ $('clientHistTotal').textContent=rides.length+' corrida(s) • total gasto: '+money(clientTotal(id))+(c.endereco?' • 📍 '+c.endereco:'');
+ $('clientHistList').innerHTML=rides.length?rides.map(e=>`<div class="item"><div><b>🏍️ ${escapeHtml(e.desc||'Corrida')}</b><small>${new Date(e.ts).toLocaleString('pt-BR')}${e.pagamento?' • '+e.pagamento:''}</small></div><div class="pos">+ ${money(e.valor)}</div></div>`).join(''):'<p class="sub">Nenhuma corrida registrada para este cliente ainda.</p>';
+ $('clientHistModal').classList.add('open');
+}
+$('clientHistRide').onclick=()=>rideForClient(histClientId);
 
 // Voz pt-BR
 const nums={zero:0,um:1,uma:1,dois:2,duas:2,tres:3,três:3,quatro:4,cinco:5,seis:6,sete:7,oito:8,nove:9,dez:10,onze:11,doze:12,treze:13,quatorze:14,catorze:14,quinze:15,dezesseis:16,dezessete:17,dezoito:18,dezenove:19,vinte:20,trinta:30,quarenta:40,cinquenta:50,sessenta:60,setenta:70,oitenta:80,noventa:90,cem:100,cento:100,duzentos:200,trezentos:300,quinhentos:500,mil:1000};
@@ -266,7 +379,7 @@ $('installBtn').onclick=async()=>{
 };
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 setInterval(()=>{const c=$('clock');if(c)c.textContent=new Date().toLocaleTimeString('pt-BR')},1000);
-render();
+render();renderClients();
 </script>
 </body>
 </html>
