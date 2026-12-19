@@ -337,7 +337,14 @@ function parseVoice(raw){
  if(m){origem=m[1].trim();destino=m[2].trim()}
  return {type:'corrida',desc:origem&&destino?origem+' → '+destino:raw,origem,destino,valor,pagamento,voice:raw};
 }
-$('micBtn').onclick=()=>{
+// Permissões: NENHUMA é pedida ao abrir. Microfone só neste toque, no botão de voz.
+$('micBtn').onclick=async()=>{
+ try{
+  if(navigator.permissions&&navigator.permissions.query){
+   const st=await navigator.permissions.query({name:'microphone'});
+   if(st.state==='denied'){toast('Microfone bloqueado no navegador. Libere nas configurações do site ou use os botões Corrida, Saída e Manutenção.');return}
+  }
+ }catch(e){}
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!SR){toast('Voz não funciona neste navegador. Use os botões Corrida, Saída e Manutenção.');return}
  const r=new SR();r.lang='pt-BR';r.interimResults=false;
