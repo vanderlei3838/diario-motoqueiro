@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#050505">
+<meta name="theme-color" content="#010409">
 <title>Diário do Motoqueiro</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="assets/icon-192.png">
@@ -12,35 +12,84 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#050505;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;padding:16px 14px 40px}
-h1{margin:4px 0 2px;font-size:28px}h1 span{color:#00e5ff;text-shadow:0 0 14px #00e5ff}
-.sub{color:#aaa;margin:0 0 14px}
-.card{background:#0d1117;border:1px solid #00e5ff55;border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 0 18px #00e5ff22}
-.liquido{font-size:42px;font-weight:900;color:#39ff14;text-shadow:0 0 16px #39ff1488}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid div{background:#111827;border-radius:12px;padding:10px}
-.grid b{display:block;font-size:19px}.grid small{color:#9ca3af}
-button{border:0;border-radius:16px;padding:16px;font-size:18px;font-weight:800;width:100%;cursor:pointer}
-.install{background:#ffe600;color:#000;box-shadow:0 0 22px #ffe60088;margin:10px 0}
-.mic{background:#00e5ff;color:#000;box-shadow:0 0 24px #00e5ff88;font-size:22px;padding:22px}
-.row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:10px 0}
-.row button{background:#111827;color:#fff;border:1px solid #374151;font-size:16px;padding:14px 4px}
-.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.tabs button{background:#111827;color:#9ca3af}.tabs button.on{background:#00e5ff;color:#000}
-input,select{width:100%;padding:14px;margin:6px 0;border-radius:12px;border:1px solid #374151;background:#0b0f14;color:#fff;font-size:17px}
-label{color:#9ca3af;font-size:14px}
-.save{background:#39ff14;color:#000;margin-top:8px}
-.danger{background:#1a0505;color:#ff3b30;border:1px solid #ff3b30;margin:6px 0}
-.item{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid #1f2937}
-.item small{color:#9ca3af;display:block}.pos{color:#39ff14;font-weight:900}.neg{color:#ff3b30;font-weight:900}
-.modal{position:fixed;inset:0;background:#000c;display:none;align-items:flex-end;z-index:9}
-.modal.open{display:flex}.sheet{background:#0d1117;width:100%;border-radius:22px 22px 0 0;padding:20px;border-top:2px solid #00e5ff;max-height:90vh;overflow:auto}
-.cancel{background:#1f2937;color:#fff;margin-top:8px}.confirm{background:#ff3b30;color:#fff}
-#toast{position:fixed;left:14px;right:14px;bottom:18px;background:#00e5ff;color:#000;font-weight:800;padding:14px;border-radius:14px;display:none;z-index:10;text-align:center}
+:root{--cy:#00e5ff;--yl:#ffe600;--gn:#39ff14;--rd:#ff3b30;--bg:#010409;--panel:rgba(4,18,28,.82)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body{margin:0;color:#e8fbff;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;padding:16px 14px 44px;min-height:100vh;position:relative;overflow-x:hidden;
+background:
+ radial-gradient(700px 380px at 85% -60px,rgba(0,229,255,.20),transparent 60%),
+ radial-gradient(560px 340px at -10% 30%,rgba(255,230,0,.10),transparent 60%),
+ radial-gradient(640px 420px at 110% 78%,rgba(57,255,20,.08),transparent 60%),
+ linear-gradient(rgba(0,229,255,.055) 1px,transparent 1px),
+ linear-gradient(90deg,rgba(0,229,255,.055) 1px,transparent 1px),
+ linear-gradient(180deg,#020812,#010409 55%,#000);
+background-size:auto,auto,auto,34px 34px,34px 34px,auto}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.16;
+background:repeating-linear-gradient(0deg,rgba(255,255,255,.14) 0 1px,transparent 1px 4px);mix-blend-mode:overlay}
+body::after{content:"";position:fixed;left:0;right:0;top:-18%;height:16%;pointer-events:none;z-index:49;
+background:linear-gradient(180deg,transparent,rgba(0,229,255,.10),transparent);animation:scan 7s linear infinite}
+@keyframes scan{to{transform:translateY(760%)}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.15}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(0,229,255,.55),0 0 26px rgba(0,229,255,.55)}100%{box-shadow:0 0 0 20px rgba(0,229,255,0),0 0 26px rgba(0,229,255,.55)}}
+@keyframes flick{0%,100%{opacity:1}92%{opacity:1}93%{opacity:.55}94%{opacity:1}97%{opacity:.75}}
+.top{display:flex;gap:13px;align-items:center;margin:2px 0 10px}
+.top img{width:66px;height:66px;border-radius:16px;border:1px solid rgba(0,229,255,.75);box-shadow:0 0 22px rgba(0,229,255,.55),0 0 34px rgba(255,230,0,.25);object-fit:cover}
+h1{margin:0;font-size:27px;line-height:1.02;letter-spacing:.06em;text-transform:uppercase;font-weight:900;animation:flick 6s linear infinite}
+h1 span{color:var(--cy);text-shadow:0 0 10px var(--cy),0 0 28px rgba(0,229,255,.8)}
+.sys{display:flex;justify-content:space-between;gap:10px;font-family:ui-monospace,Consolas,monospace;font-size:11px;letter-spacing:.14em;color:#7ddcff;text-transform:uppercase;border-top:1px solid rgba(0,229,255,.35);border-bottom:1px solid rgba(0,229,255,.35);padding:6px 2px;margin-bottom:12px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--gn);box-shadow:0 0 10px var(--gn);animation:blink 1.4s infinite;vertical-align:1px}
+.sub{color:#93b8c6;margin:0 0 14px}
+.card{position:relative;background:linear-gradient(160deg,rgba(0,229,255,.10),var(--panel) 38%,rgba(0,0,0,.9));border:1px solid rgba(0,229,255,.55);padding:18px 16px;margin:14px 0;
+clip-path:polygon(0 0,calc(100% - 22px) 0,100% 22px,100% 100%,22px 100%,0 calc(100% - 22px));
+filter:drop-shadow(0 0 14px rgba(0,229,255,.28))}
+.card::before{content:"";position:absolute;inset:0;pointer-events:none;
+background:linear-gradient(90deg,var(--cy),transparent 34%) top left/46% 2px no-repeat,linear-gradient(270deg,var(--yl),transparent 34%) bottom right/46% 2px no-repeat}
+.card h2{margin:0 0 10px;font-size:15px;letter-spacing:.22em;text-transform:uppercase;color:#bffcff}
+.card h2::before{content:"▸ ";color:var(--yl);text-shadow:0 0 8px var(--yl)}
+.hudlabel{font-family:ui-monospace,Consolas,monospace;font-size:11px;letter-spacing:.3em;color:#7ddcff;text-transform:uppercase}
+.liquido{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:clamp(44px,13vw,62px);font-weight:900;letter-spacing:.01em;color:var(--gn);
+text-shadow:0 0 8px rgba(57,255,20,.9),0 0 30px rgba(57,255,20,.55),0 0 64px rgba(57,255,20,.35);margin:2px 0 8px}
+.gauge{height:8px;background:rgba(0,229,255,.14);border:1px solid rgba(0,229,255,.45);margin:4px 0 14px;overflow:hidden}
+.gauge i{display:block;height:100%;width:72%;background:repeating-linear-gradient(90deg,var(--gn) 0 12px,transparent 12px 16px);filter:drop-shadow(0 0 6px var(--gn))}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid div{background:rgba(2,14,24,.85);border:1px solid rgba(0,229,255,.30);border-left:3px solid var(--cy);padding:11px 12px;
+clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%)}
+.grid div:nth-child(2){border-left-color:var(--yl)}.grid div:nth-child(3){border-left-color:var(--rd)}.grid div:nth-child(4){border-left-color:var(--gn)}
+.grid b{display:block;font-family:ui-monospace,Consolas,monospace;font-size:20px;margin-top:3px;text-shadow:0 0 12px rgba(0,229,255,.65)}
+.grid small{color:#8fb9c9;font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+button{border:0;padding:16px;font-size:17px;font-weight:900;letter-spacing:.04em;width:100%;cursor:pointer;text-transform:uppercase;
+clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,16px 100%,0 calc(100% - 16px));transition:transform .08s,filter .15s}
+button:active{transform:scale(.98);filter:brightness(1.25)}
+.install{background:linear-gradient(90deg,#fff200,var(--yl) 55%,#ffb300);color:#000;box-shadow:0 0 26px rgba(255,230,0,.65);margin:4px 0 14px;font-size:18px}
+.mic{background:linear-gradient(90deg,#00b8d9,var(--cy) 55%,#7df9ff);color:#001318;font-size:22px;padding:24px 16px;animation:pulse 1.9s ease-out infinite}
+.row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0}
+.row button{background:rgba(3,20,32,.92);color:#dff8ff;border:1px solid rgba(0,229,255,.55);font-size:14px;padding:16px 2px;text-shadow:0 0 10px rgba(0,229,255,.7)}
+.row button:nth-child(2){border-color:rgba(255,230,0,.65)}.row button:nth-child(3){border-color:rgba(57,255,20,.6)}
+.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.tabs button{background:rgba(3,20,32,.9);color:#7fa8b8;border:1px solid rgba(0,229,255,.30);font-family:ui-monospace,Consolas,monospace;letter-spacing:.16em}
+.tabs button.on{background:linear-gradient(90deg,#00b8d9,var(--cy));color:#001318;box-shadow:0 0 20px rgba(0,229,255,.7)}
+input,select{width:100%;padding:14px;margin:6px 0;border:1px solid rgba(0,229,255,.45);background:#020c14;color:#fff;font-size:17px;border-radius:4px;outline:none}
+input:focus,select:focus{border-color:var(--cy);box-shadow:0 0 14px rgba(0,229,255,.55)}
+label{color:#8fb9c9;font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+.save{background:linear-gradient(90deg,#1fd40a,var(--gn));color:#021400;box-shadow:0 0 22px rgba(57,255,20,.55);margin-top:10px}
+.danger{background:rgba(40,2,2,.75);color:#ff6b61;border:1px solid rgba(255,59,48,.8);margin:6px 0;font-family:ui-monospace,Consolas,monospace;letter-spacing:.14em}
+.item{display:flex;justify-content:space-between;gap:10px;padding:13px 2px;border-bottom:1px solid rgba(0,229,255,.18)}
+.item small{color:#8fb9c9;display:block;margin-top:2px}
+.pos{color:var(--gn);font-weight:900;font-family:ui-monospace,Consolas,monospace;text-shadow:0 0 10px rgba(57,255,20,.7)}
+.neg{color:#ff6b61;font-weight:900;font-family:ui-monospace,Consolas,monospace;text-shadow:0 0 10px rgba(255,59,48,.6)}
+.modal{position:fixed;inset:0;background:rgba(0,4,10,.86);display:none;align-items:flex-end;z-index:60;backdrop-filter:blur(3px)}
+.modal.open{display:flex}
+.sheet{background:linear-gradient(180deg,#041826,#01060c);width:100%;padding:22px 20px calc(20px + env(safe-area-inset-bottom));border-top:2px solid var(--cy);box-shadow:0 -12px 44px rgba(0,229,255,.4);max-height:92vh;overflow:auto}
+.sheet h2{letter-spacing:.16em;text-transform:uppercase}
+.cancel{background:#12222e;color:#dff8ff;margin-top:8px}
+.confirm{background:linear-gradient(90deg,#c81e12,var(--rd));color:#fff;box-shadow:0 0 20px rgba(255,59,48,.55)}
+#toast{position:fixed;left:14px;right:14px;bottom:18px;background:var(--cy);color:#001318;font-weight:900;padding:15px;display:none;z-index:70;text-align:center;box-shadow:0 0 26px rgba(0,229,255,.8);letter-spacing:.05em}
 .hidden{display:none}
 </style>
 </head>
 <body>
-<h1>Diário do <span>Motoqueiro</span> 🏍️</h1>
-<p class="sub">Corrida, saída e manutenção — falando ou tocando.</p>
+<div class="top"><img src="assets/icon-192.png" alt="Diário do Motoqueiro"><div><h1>Diário do<br><span>Motoqueiro</span></h1></div></div>
+<div class="sys"><span><span class="dot"></span> Sistema online</span><span id="clock">--:--:--</span><span>Avaré · SP</span></div>
 
 <button id="installBtn" class="install">⬇️ Baixar / Instalar aplicativo</button>
 
@@ -51,8 +100,8 @@ label{color:#9ca3af;font-size:14px}
 </div>
 
 <div class="card">
-<small style="color:#9ca3af">LÍQUIDO DO PERÍODO</small>
-<div class="liquido" id="liquido">R$ 0,00</div>
+<div class="hudlabel">◢ Líquido do período</div>
+<div class="liquido" id="liquido">R$ 0,00</div><div class="gauge"><i></i></div>
 <div class="grid">
 <div><small>Corridas (bruto)</small><b id="bruto">R$ 0,00</b></div>
 <div><small>Comissão 10%</small><b id="comissao">R$ 0,00</b></div>
@@ -71,12 +120,12 @@ label{color:#9ca3af;font-size:14px}
 </div>
 
 <div class="card">
-<h2 style="margin-top:0">Histórico</h2>
+<h2>Histórico</h2>
 <div id="list"></div>
 </div>
 
 <div class="card">
-<h2 style="margin-top:0">Apagar histórico</h2>
+<h2>Apagar histórico</h2>
 <button class="danger" onclick="askClear('dia')">Zerar dia</button>
 <button class="danger" onclick="askClear('semana')">Zerar semana</button>
 <button class="danger" onclick="askClear('mes')">Zerar mês</button>
@@ -216,6 +265,7 @@ $('installBtn').onclick=async()=>{
  $('installModal').classList.add('open');
 };
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+setInterval(()=>{const c=$('clock');if(c)c.textContent=new Date().toLocaleTimeString('pt-BR')},1000);
 render();
 </script>
 </body>
