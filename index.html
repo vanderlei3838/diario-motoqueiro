@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050505">
+<title>Diário do Motoqueiro</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#050505;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;padding:16px 14px 40px}
+h1{margin:4px 0 2px;font-size:28px}h1 span{color:#00e5ff;text-shadow:0 0 14px #00e5ff}
+.sub{color:#aaa;margin:0 0 14px}
+.card{background:#0d1117;border:1px solid #00e5ff55;border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 0 18px #00e5ff22}
+.liquido{font-size:42px;font-weight:900;color:#39ff14;text-shadow:0 0 16px #39ff1488}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid div{background:#111827;border-radius:12px;padding:10px}
+.grid b{display:block;font-size:19px}.grid small{color:#9ca3af}
+button{border:0;border-radius:16px;padding:16px;font-size:18px;font-weight:800;width:100%;cursor:pointer}
+.install{background:#ffe600;color:#000;box-shadow:0 0 22px #ffe60088;margin:10px 0}
+.mic{background:#00e5ff;color:#000;box-shadow:0 0 24px #00e5ff88;font-size:22px;padding:22px}
+.row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:10px 0}
+.row button{background:#111827;color:#fff;border:1px solid #374151;font-size:16px;padding:14px 4px}
+.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.tabs button{background:#111827;color:#9ca3af}.tabs button.on{background:#00e5ff;color:#000}
+input,select{width:100%;padding:14px;margin:6px 0;border-radius:12px;border:1px solid #374151;background:#0b0f14;color:#fff;font-size:17px}
+label{color:#9ca3af;font-size:14px}
+.save{background:#39ff14;color:#000;margin-top:8px}
+.danger{background:#1a0505;color:#ff3b30;border:1px solid #ff3b30;margin:6px 0}
+.item{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid #1f2937}
+.item small{color:#9ca3af;display:block}.pos{color:#39ff14;font-weight:900}.neg{color:#ff3b30;font-weight:900}
+.modal{position:fixed;inset:0;background:#000c;display:none;align-items:flex-end;z-index:9}
+.modal.open{display:flex}.sheet{background:#0d1117;width:100%;border-radius:22px 22px 0 0;padding:20px;border-top:2px solid #00e5ff;max-height:90vh;overflow:auto}
+.cancel{background:#1f2937;color:#fff;margin-top:8px}.confirm{background:#ff3b30;color:#fff}
+#toast{position:fixed;left:14px;right:14px;bottom:18px;background:#00e5ff;color:#000;font-weight:800;padding:14px;border-radius:14px;display:none;z-index:10;text-align:center}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<h1>Diário do <span>Motoqueiro</span> 🏍️</h1>
+<p class="sub">Corrida, saída e manutenção — falando ou tocando.</p>
+
+<button id="installBtn" class="install">⬇️ Baixar / Instalar aplicativo</button>
+
+<div class="tabs">
+<button data-period="dia" class="on">Hoje</button>
+<button data-period="semana">Semana</button>
+<button data-period="mes">Mês</button>
+</div>
+
+<div class="card">
+<small style="color:#9ca3af">LÍQUIDO DO PERÍODO</small>
+<div class="liquido" id="liquido">R$ 0,00</div>
+<div class="grid">
+<div><small>Corridas (bruto)</small><b id="bruto">R$ 0,00</b></div>
+<div><small>Comissão 10%</small><b id="comissao">R$ 0,00</b></div>
+<div><small>Saídas</small><b id="saidas">R$ 0,00</b></div>
+<div><small>Pix / Dinheiro</small><b id="pixdin" style="font-size:15px">R$ 0 / R$ 0</b></div>
+</div>
+</div>
+
+<button id="micBtn" class="mic">🎤 Falar lançamento</button>
+<p class="sub" id="voiceHint">Ex.: “corrida centro para o Plimec quinze reais pix” ou “gasolina cinquenta reais”.</p>
+
+<div class="row">
+<button onclick="openForm('corrida')">🏍️ Corrida</button>
+<button onclick="openForm('saida')">💸 Saída</button>
+<button onclick="openForm('manutencao')">🔧 Manutenção</button>
+</div>
+
+<div class="card">
+<h2 style="margin-top:0">Histórico</h2>
+<div id="list"></div>
+</div>
+
+<div class="card">
+<h2 style="margin-top:0">Apagar histórico</h2>
+<button class="danger" onclick="askClear('dia')">Zerar dia</button>
+<button class="danger" onclick="askClear('semana')">Zerar semana</button>
+<button class="danger" onclick="askClear('mes')">Zerar mês</button>
+<button class="danger" onclick="askClear('tudo')">Apagar tudo</button>
+</div>
+
+<div class="modal" id="formModal"><div class="sheet">
+<h2 id="formTitle">Lançamento</h2>
+<div id="voiceText" class="sub"></div>
+<label>Descrição</label><input id="fDesc" placeholder="Ex.: Centro → Plimec">
+<div id="corridaFields">
+<label>Origem</label><input id="fOrigem"><label>Destino</label><input id="fDestino">
+<label>Pagamento</label><select id="fPag"><option value="pix">Pix</option><option value="dinheiro">Dinheiro</option></select>
+</div>
+<div id="manutFields" class="hidden">
+<label>Km atual</label><input id="fKm" type="number" inputmode="numeric">
+<label>Próxima troca (km)</label><input id="fProx" type="number" inputmode="numeric">
+</div>
+<label>Valor (R$)</label><input id="fValor" type="number" step="0.01" inputmode="decimal">
+<button class="save" onclick="saveEntry()">Salvar</button>
+<button class="cancel" onclick="closeModal('formModal')">Cancelar</button>
+</div></div>
+
+<div class="modal" id="confirmModal"><div class="sheet">
+<h2 id="confirmTitle"></h2><p id="confirmText"></p>
+<button class="confirm" id="confirmYes">Sim, apagar</button>
+<button class="cancel" onclick="closeModal('confirmModal')">Cancelar</button>
+</div></div>
+
+<div class="modal" id="installModal"><div class="sheet">
+<h2>Instalar o aplicativo</h2>
+<p>Toque nos <b>três pontinhos ⋮</b> do navegador e depois em <b>“Instalar aplicativo”</b> ou <b>“Adicionar à tela inicial”</b>.</p>
+<p>No iPhone: <b>Compartilhar → Adicionar à Tela de Início</b>.</p>
+<button class="save" onclick="closeModal('installModal')">Entendi</button>
+</div></div>
+
+<div id="toast"></div>
+
+<script>
+const KEY='diario-motoqueiro-v1';
+let entries=[]; try{entries=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){entries=[]}
+let period='dia', formType='corrida', clearTarget=null, deferredPrompt=null;
+const $=id=>document.getElementById(id);
+const money=v=>'R$ '+Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+function persist(){localStorage.setItem(KEY,JSON.stringify(entries))}
+function startOf(p){const d=new Date();d.setHours(0,0,0,0);if(p==='semana'){const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day)}if(p==='mes')d.setDate(1);return d.getTime()}
+function inPeriod(e,p){return p==='tudo'||e.ts>=startOf(p)}
+function toast(m){$('toast').textContent=m;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2600)}
+function render(){
+ const list=entries.filter(e=>inPeriod(e,period)).sort((a,b)=>b.ts-a.ts);
+ const corridas=list.filter(e=>e.type==='corrida');
+ const bruto=corridas.reduce((s,e)=>s+e.valor,0);
+ const saidas=list.filter(e=>e.type!=='corrida').reduce((s,e)=>s+e.valor,0);
+ const comissao=bruto*0.10;
+ const pix=corridas.filter(e=>e.pagamento==='pix').reduce((s,e)=>s+e.valor,0);
+ const din=bruto-pix;
+ $('liquido').textContent=money(bruto-comissao-saidas);
+ $('bruto').textContent=money(bruto);$('comissao').textContent=money(comissao);$('saidas').textContent=money(saidas);
+ $('pixdin').textContent=money(pix)+' / '+money(din);
+ $('list').innerHTML=list.length?list.map(e=>`<div class="item"><div><b>${e.type==='corrida'?'🏍️':e.type==='saida'?'💸':'🔧'} ${escapeHtml(e.desc||e.type)}</b><small>${new Date(e.ts).toLocaleString('pt-BR')}${e.pagamento?' • '+e.pagamento:''}${e.km?' • '+e.km+' km':''}${e.proxKm?' • próxima troca '+e.proxKm+' km':''}</small></div><div class="${e.type==='corrida'?'pos':'neg'}">${e.type==='corrida'?'+':'-'} ${money(e.valor)}</div></div>`).join(''):'<p class="sub">Nenhum lançamento ainda. Toque no microfone e fale a primeira corrida.</p>';
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{period=b.dataset.period;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));render()});
+function openForm(type,prefill={}){
+ formType=type;
+ $('formTitle').textContent=type==='corrida'?'Nova corrida':type==='saida'?'Nova saída':'Manutenção';
+ $('corridaFields').classList.toggle('hidden',type!=='corrida');
+ $('manutFields').classList.toggle('hidden',type!=='manutencao');
+ $('voiceText').textContent=prefill.voice?('Você falou: “'+prefill.voice+'” — confira e salve.'):'';
+ $('fDesc').value=prefill.desc||'';$('fOrigem').value=prefill.origem||'';$('fDestino').value=prefill.destino||'';
+ $('fPag').value=prefill.pagamento||'pix';$('fValor').value=prefill.valor||'';
+ $('fKm').value=prefill.km||'';$('fProx').value=prefill.proxKm||'';
+ $('formModal').classList.add('open');
+}
+function closeModal(id){$(id).classList.remove('open')}
+function saveEntry(){
+ const valor=parseFloat(String($('fValor').value).replace(',','.'))||0;
+ let desc=$('fDesc').value.trim();
+ if(formType==='corrida'&&!desc&&($('fOrigem').value||$('fDestino').value))desc=$('fOrigem').value.trim()+' → '+$('fDestino').value.trim();
+ if(!desc)desc=formType;
+ entries.push({id:Date.now(),ts:Date.now(),type:formType,desc,origem:$('fOrigem').value.trim(),destino:$('fDestino').value.trim(),pagamento:formType==='corrida'?$('fPag').value:'',valor,km:$('fKm').value,proxKm:$('fProx').value});
+ persist();closeModal('formModal');render();toast('Salvo! ✅');
+}
+function askClear(p){
+ clearTarget=p;
+ const list=entries.filter(e=>inPeriod(e,p));
+ const total=list.reduce((s,e)=>s+e.valor,0);
+ const names={dia:'o dia',semana:'a semana',mes:'o mês',tudo:'TUDO'};
+ $('confirmTitle').textContent='Zerar '+names[p]+'?';
+ $('confirmText').textContent=list.length?(`Serão apagados ${list.length} lançamento(s), somando ${money(total)}. Não tem volta.`):'Não tem nada para apagar aí.';
+ $('confirmYes').style.display=list.length?'block':'none';
+ $('confirmModal').classList.add('open');
+}
+$('confirmYes').onclick=()=>{entries=entries.filter(e=>!inPeriod(e,clearTarget));persist();closeModal('confirmModal');render();toast('Histórico apagado.')};
+
+// Voz pt-BR
+const nums={zero:0,um:1,uma:1,dois:2,duas:2,tres:3,três:3,quatro:4,cinco:5,seis:6,sete:7,oito:8,nove:9,dez:10,onze:11,doze:12,treze:13,quatorze:14,catorze:14,quinze:15,dezesseis:16,dezessete:17,dezoito:18,dezenove:19,vinte:20,trinta:30,quarenta:40,cinquenta:50,sessenta:60,setenta:70,oitenta:80,noventa:90,cem:100,cento:100,duzentos:200,trezentos:300,quinhentos:500,mil:1000};
+function parseValor(t){
+ const m=t.match(/(\d+(?:[.,]\d+)?)\s*(reais|real)?/); if(m)return parseFloat(m[1].replace(',','.'));
+ let total=0,found=false;
+ t.split(/\s+/).forEach(w=>{if(nums[w]!=null){total+=nums[w];found=true}});
+ return found?total:0;
+}
+function parseVoice(raw){
+ const t=raw.toLowerCase();
+ const valor=parseValor(t);
+ const pagamento=t.includes('dinheiro')?'dinheiro':'pix';
+ if(/gasolina|combust|comida|lanche|saida|saída|gastei|paguei/.test(t)&&!/corrida/.test(t))
+   return {type:'saida',desc:raw,valor,voice:raw};
+ if(/oleo|óleo|pneu|relacao|relação|manutenc|troca|freio|corrente/.test(t)){
+   const km=(t.match(/(\d{3,})\s*(km|quil)/)||[])[1]||'';
+   return {type:'manutencao',desc:raw,valor,km,voice:raw};
+ }
+ let origem='',destino='';
+ const m=t.match(/corrida\s+(?:de\s+|do\s+|da\s+)?(.+?)\s+para\s+(?:o\s+|a\s+)?(.+?)(?:\s+\d|\s+(?:um|dois|tres|três|quatro|cinco|seis|sete|oito|nove|dez|quinze|vinte|trinta|quarenta|cinquenta)\b|\s+pix|\s+dinheiro|$)/);
+ if(m){origem=m[1].trim();destino=m[2].trim()}
+ return {type:'corrida',desc:origem&&destino?origem+' → '+destino:raw,origem,destino,valor,pagamento,voice:raw};
+}
+$('micBtn').onclick=()=>{
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){toast('Voz não funciona neste navegador. Use os botões Corrida, Saída e Manutenção.');return}
+ const r=new SR();r.lang='pt-BR';r.interimResults=false;
+ $('micBtn').textContent='🔴 Ouvindo… pode falar';
+ r.onresult=e=>{const txt=e.results[0][0].transcript;const p=parseVoice(txt);openForm(p.type,p)};
+ r.onerror=()=>toast('Não consegui ouvir. Tenta de novo ou usa os botões.');
+ r.onend=()=>{$('micBtn').textContent='🎤 Falar lançamento'};
+ r.start();
+};
+
+// Instalação PWA
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;$('installBtn').textContent='⬇️ Baixar / Instalar aplicativo'});
+window.addEventListener('appinstalled',()=>{$('installBtn').textContent='✅ Aplicativo instalado';deferredPrompt=null});
+if(window.matchMedia('(display-mode: standalone)').matches)$('installBtn').textContent='✅ Aplicativo instalado';
+$('installBtn').onclick=async()=>{
+ if(deferredPrompt){deferredPrompt.prompt();const c=await deferredPrompt.userChoice;if(c.outcome==='accepted')$('installBtn').textContent='✅ Aplicativo instalado';deferredPrompt=null;return}
+ if(window.matchMedia('(display-mode: standalone)').matches){toast('Já está instalado neste celular.');return}
+ $('installModal').classList.add('open');
+};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+render();
+</script>
+</body>
+</html>
