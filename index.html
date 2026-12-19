@@ -12,145 +12,121 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
-:root{--cy:#00e5ff;--yl:#ffe600;--gn:#39ff14;--rd:#ff3b30;--bg:#010409;--panel:rgba(4,18,28,.82)}
+:root{--cy:#00e5ff;--yl:#ffe600;--gn:#2eff6a;--rd:#ff5040;--bg:#03070d;--card:#081522;--line:rgba(0,229,255,.35);--mut:#9fc3d4}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{background:var(--bg)}
-body{margin:0;color:#e8fbff;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;padding:16px 14px 44px;min-height:100vh;position:relative;overflow-x:hidden;
-background:
- radial-gradient(700px 380px at 85% -60px,rgba(0,229,255,.20),transparent 60%),
- radial-gradient(560px 340px at -10% 30%,rgba(255,230,0,.10),transparent 60%),
- radial-gradient(640px 420px at 110% 78%,rgba(57,255,20,.08),transparent 60%),
- linear-gradient(rgba(0,229,255,.055) 1px,transparent 1px),
- linear-gradient(90deg,rgba(0,229,255,.055) 1px,transparent 1px),
- linear-gradient(180deg,#020812,#010409 55%,#000);
-background-size:auto,auto,auto,34px 34px,34px 34px,auto}
-body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.16;
-background:repeating-linear-gradient(0deg,rgba(255,255,255,.14) 0 1px,transparent 1px 4px);mix-blend-mode:overlay}
-body::after{content:"";position:fixed;left:0;right:0;top:-18%;height:16%;pointer-events:none;z-index:49;
-background:linear-gradient(180deg,transparent,rgba(0,229,255,.10),transparent);animation:scan 7s linear infinite}
-@keyframes scan{to{transform:translateY(760%)}}
-@keyframes blink{0%,100%{opacity:1}50%{opacity:.15}}
-@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(0,229,255,.55),0 0 26px rgba(0,229,255,.55)}100%{box-shadow:0 0 0 20px rgba(0,229,255,0),0 0 26px rgba(0,229,255,.55)}}
-@keyframes flick{0%,100%{opacity:1}92%{opacity:1}93%{opacity:.55}94%{opacity:1}97%{opacity:.75}}
-.top{display:flex;gap:13px;align-items:center;margin:2px 0 10px}
-.top img{width:66px;height:66px;border-radius:16px;border:1px solid rgba(0,229,255,.75);box-shadow:0 0 22px rgba(0,229,255,.55),0 0 34px rgba(255,230,0,.25);object-fit:cover}
-h1{margin:0;font-size:27px;line-height:1.02;letter-spacing:.06em;text-transform:uppercase;font-weight:900;animation:flick 6s linear infinite}
-h1 span{color:var(--cy);text-shadow:0 0 10px var(--cy),0 0 28px rgba(0,229,255,.8)}
-.sys{display:flex;justify-content:space-between;gap:10px;font-family:ui-monospace,Consolas,monospace;font-size:11px;letter-spacing:.14em;color:#7ddcff;text-transform:uppercase;border-top:1px solid rgba(0,229,255,.35);border-bottom:1px solid rgba(0,229,255,.35);padding:6px 2px;margin-bottom:12px}
-.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--gn);box-shadow:0 0 10px var(--gn);animation:blink 1.4s infinite;vertical-align:1px}
-.sub{color:#93b8c6;margin:0 0 14px}
-.card{position:relative;background:linear-gradient(160deg,rgba(0,229,255,.10),var(--panel) 38%,rgba(0,0,0,.9));border:1px solid rgba(0,229,255,.55);padding:18px 16px;margin:14px 0;
-clip-path:polygon(0 0,calc(100% - 22px) 0,100% 22px,100% 100%,22px 100%,0 calc(100% - 22px));
-filter:drop-shadow(0 0 14px rgba(0,229,255,.28))}
-.card::before{content:"";position:absolute;inset:0;pointer-events:none;
-background:linear-gradient(90deg,var(--cy),transparent 34%) top left/46% 2px no-repeat,linear-gradient(270deg,var(--yl),transparent 34%) bottom right/46% 2px no-repeat}
-.card h2{margin:0 0 10px;font-size:15px;letter-spacing:.22em;text-transform:uppercase;color:#bffcff}
-.card h2::before{content:"▸ ";color:var(--yl);text-shadow:0 0 8px var(--yl)}
-.hudlabel{font-family:ui-monospace,Consolas,monospace;font-size:11px;letter-spacing:.3em;color:#7ddcff;text-transform:uppercase}
-.liquido{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:clamp(44px,13vw,62px);font-weight:900;letter-spacing:.01em;color:var(--gn);
-text-shadow:0 0 8px rgba(57,255,20,.9),0 0 30px rgba(57,255,20,.55),0 0 64px rgba(57,255,20,.35);margin:2px 0 8px}
-.gauge{height:8px;background:rgba(0,229,255,.14);border:1px solid rgba(0,229,255,.45);margin:4px 0 14px;overflow:hidden}
-.gauge i{display:block;height:100%;width:72%;background:repeating-linear-gradient(90deg,var(--gn) 0 12px,transparent 12px 16px);filter:drop-shadow(0 0 6px var(--gn))}
+body{margin:0;background:radial-gradient(600px 300px at 90% -80px,rgba(0,229,255,.18),transparent 60%),radial-gradient(500px 300px at -20% 40%,rgba(255,230,0,.07),transparent 60%),linear-gradient(180deg,#04101d,#03070d 60%,#000);color:#f2fbff;font-family:system-ui,-apple-system,Roboto,Arial,sans-serif;padding:16px 14px 104px;min-height:100vh}
+.top{display:flex;gap:12px;align-items:center}
+.top img{width:58px;height:58px;border-radius:16px;object-fit:cover;border:1px solid var(--cy);box-shadow:0 0 18px rgba(0,229,255,.5)}
+h1{margin:0;font-size:25px;line-height:1.05;text-transform:uppercase;letter-spacing:.04em}
+h1 span{color:var(--cy)}
+.sys{display:flex;justify-content:space-between;color:var(--mut);font-size:12px;letter-spacing:.12em;text-transform:uppercase;margin:10px 2px 14px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--gn);box-shadow:0 0 8px var(--gn)}
+.view{display:none}.view.on{display:block}
+.card{background:linear-gradient(165deg,rgba(0,229,255,.10),var(--card) 45%);border:1px solid var(--line);border-radius:20px;padding:18px 16px;margin:14px 0;box-shadow:0 8px 28px rgba(0,0,0,.45)}
+.card h2,.view>h2{margin:4px 0 6px;font-size:22px;text-transform:uppercase;letter-spacing:.06em}
+.hudlabel{color:#7ddcff;font-size:12px;letter-spacing:.28em;text-transform:uppercase}
+.liquido{font-size:54px;font-weight:900;color:var(--gn);text-shadow:0 0 22px rgba(46,255,106,.55);margin:4px 0 14px;font-variant-numeric:tabular-nums}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.grid div{background:rgba(2,14,24,.85);border:1px solid rgba(0,229,255,.30);border-left:3px solid var(--cy);padding:11px 12px;
-clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%)}
-.grid div:nth-child(2){border-left-color:var(--yl)}.grid div:nth-child(3){border-left-color:var(--rd)}.grid div:nth-child(4){border-left-color:var(--gn)}
-.grid b{display:block;font-family:ui-monospace,Consolas,monospace;font-size:20px;margin-top:3px;text-shadow:0 0 12px rgba(0,229,255,.65)}
-.grid small{color:#8fb9c9;font-size:11px;letter-spacing:.12em;text-transform:uppercase}
-button{border:0;padding:16px;font-size:17px;font-weight:900;letter-spacing:.04em;width:100%;cursor:pointer;text-transform:uppercase;
-clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,16px 100%,0 calc(100% - 16px));transition:transform .08s,filter .15s}
-button:active{transform:scale(.98);filter:brightness(1.25)}
-.install{background:linear-gradient(90deg,#fff200,var(--yl) 55%,#ffb300);color:#000;box-shadow:0 0 26px rgba(255,230,0,.65);margin:4px 0 14px;font-size:18px}
-.mic{background:linear-gradient(90deg,#00b8d9,var(--cy) 55%,#7df9ff);color:#001318;font-size:22px;padding:24px 16px;animation:pulse 1.9s ease-out infinite}
+.grid div{background:rgba(0,0,0,.35);border:1px solid rgba(0,229,255,.22);border-radius:14px;padding:12px}
+.grid small{color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+.grid b{display:block;font-size:20px;margin-top:4px;font-variant-numeric:tabular-nums}
+button{border:0;border-radius:16px;padding:16px;font-size:17px;font-weight:900;width:100%;cursor:pointer;text-transform:uppercase}
+button:active{transform:scale(.98)}
+.install{background:linear-gradient(90deg,#fff200,#ffb300);color:#000;box-shadow:0 0 20px rgba(255,230,0,.45);margin-bottom:14px}
+.mic{background:linear-gradient(90deg,#00b8d9,#5ff2ff);color:#001318;font-size:21px;padding:22px 16px;box-shadow:0 0 24px rgba(0,229,255,.5)}
+.bigclients{background:linear-gradient(90deg,#ffe600,#ffb300);color:#000;font-size:21px;padding:22px 16px;box-shadow:0 0 24px rgba(255,230,0,.5);margin:14px 0 4px}
+.bigclients small{display:block;font-size:13px;font-weight:700;text-transform:none;margin-top:4px}
 .row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0}
-.row button{background:rgba(3,20,32,.92);color:#dff8ff;border:1px solid rgba(0,229,255,.55);font-size:14px;padding:16px 2px;text-shadow:0 0 10px rgba(0,229,255,.7)}
-.row button:nth-child(2){border-color:rgba(255,230,0,.65)}.row button:nth-child(3){border-color:rgba(57,255,20,.6)}
-.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
-.tabs button{background:rgba(3,20,32,.9);color:#7fa8b8;border:1px solid rgba(0,229,255,.30);font-family:ui-monospace,Consolas,monospace;letter-spacing:.16em}
-.tabs button.on{background:linear-gradient(90deg,#00b8d9,var(--cy));color:#001318;box-shadow:0 0 20px rgba(0,229,255,.7)}
-input,select{width:100%;padding:14px;margin:6px 0;border:1px solid rgba(0,229,255,.45);background:#020c14;color:#fff;font-size:17px;border-radius:4px;outline:none}
-input:focus,select:focus{border-color:var(--cy);box-shadow:0 0 14px rgba(0,229,255,.55)}
-label{color:#8fb9c9;font-size:12px;letter-spacing:.14em;text-transform:uppercase}
-.save{background:linear-gradient(90deg,#1fd40a,var(--gn));color:#021400;box-shadow:0 0 22px rgba(57,255,20,.55);margin-top:10px}
-.danger{background:rgba(40,2,2,.75);color:#ff6b61;border:1px solid rgba(255,59,48,.8);margin:6px 0;font-family:ui-monospace,Consolas,monospace;letter-spacing:.14em}
-.item{display:flex;justify-content:space-between;gap:10px;padding:13px 2px;border-bottom:1px solid rgba(0,229,255,.18)}
-.item small{color:#8fb9c9;display:block;margin-top:2px}
-.pos{color:var(--gn);font-weight:900;font-family:ui-monospace,Consolas,monospace;text-shadow:0 0 10px rgba(57,255,20,.7)}
-.neg{color:#ff6b61;font-weight:900;font-family:ui-monospace,Consolas,monospace;text-shadow:0 0 10px rgba(255,59,48,.6)}
-.modal{position:fixed;inset:0;background:rgba(0,4,10,.86);display:none;align-items:flex-end;z-index:60;backdrop-filter:blur(3px)}
+.row button{background:#0a1e30;color:#eaf9ff;border:1px solid var(--line);font-size:14px;padding:16px 2px}
+.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:4px}
+.tabs button{background:#0a1e30;color:var(--mut);border:1px solid rgba(0,229,255,.25);padding:13px 2px}
+.tabs button.on{background:var(--cy);color:#001318}
+.sub{color:var(--mut);margin:8px 0 14px;line-height:1.45}
+input,select{width:100%;padding:15px;margin:6px 0 12px;border:1px solid var(--line);background:#020c14;color:#fff;font-size:17px;border-radius:12px;outline:none}
+input:focus{border-color:var(--cy);box-shadow:0 0 0 3px rgba(0,229,255,.25)}
+label{color:var(--mut);font-size:13px;text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+.save{background:linear-gradient(90deg,#18c93c,var(--gn));color:#021400;margin-top:8px}
+.danger{background:rgba(255,80,64,.12);color:#ff8a7d;border:1px solid rgba(255,80,64,.7);margin:6px 0}
+.item{display:flex;justify-content:space-between;gap:10px;padding:14px 2px;border-bottom:1px solid rgba(0,229,255,.16)}
+.item small{color:var(--mut);display:block;margin-top:3px;line-height:1.4}
+.pos{color:var(--gn);font-weight:900;white-space:nowrap}.neg{color:#ff8a7d;font-weight:900;white-space:nowrap}
+.modal{position:fixed;inset:0;background:rgba(0,4,10,.88);display:none;align-items:flex-end;z-index:80}
 .modal.open{display:flex}
-.sheet{background:linear-gradient(180deg,#041826,#01060c);width:100%;padding:22px 20px calc(20px + env(safe-area-inset-bottom));border-top:2px solid var(--cy);box-shadow:0 -12px 44px rgba(0,229,255,.4);max-height:92vh;overflow:auto}
-.sheet h2{letter-spacing:.16em;text-transform:uppercase}
-.cancel{background:#12222e;color:#dff8ff;margin-top:8px}
-.confirm{background:linear-gradient(90deg,#c81e12,var(--rd));color:#fff;box-shadow:0 0 20px rgba(255,59,48,.55)}
-#toast{position:fixed;left:14px;right:14px;bottom:18px;background:var(--cy);color:#001318;font-weight:900;padding:15px;display:none;z-index:70;text-align:center;box-shadow:0 0 26px rgba(0,229,255,.8);letter-spacing:.05em}
-
-.cli{border:1px solid rgba(0,229,255,.30);border-left:3px solid var(--yl);background:rgba(2,14,24,.85);padding:13px;margin:10px 0;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%)}
-.cli b{font-size:18px}.cli small{color:#8fb9c9;display:block;margin-top:2px}
-.cli .total{font-family:ui-monospace,Consolas,monospace;color:var(--gn);font-weight:900;text-shadow:0 0 10px rgba(57,255,20,.7)}
-.clirow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-.clirow button{padding:12px 4px;font-size:14px}
-.wa{background:linear-gradient(90deg,#0ea84f,#25d366);color:#02140a;box-shadow:0 0 16px rgba(37,211,102,.5)}
-.newride{background:linear-gradient(90deg,#00b8d9,var(--cy));color:#001318}
+.sheet{background:#061626;width:100%;padding:22px 20px calc(20px + env(safe-area-inset-bottom));border-top:2px solid var(--cy);border-radius:24px 24px 0 0;max-height:94vh;overflow:auto}
+.sheet h2{margin-top:0;text-transform:uppercase}
+.cancel{background:#162b3d;color:#eaf9ff;margin-top:8px}
+.confirm{background:#e03428;color:#fff}
+#toast{position:fixed;left:14px;right:14px;bottom:96px;background:var(--cy);color:#001318;font-weight:900;padding:15px;border-radius:14px;display:none;z-index:90;text-align:center}
+.cli{border:1px solid var(--line);border-left:5px solid var(--yl);background:rgba(0,0,0,.35);border-radius:16px;padding:15px;margin:12px 0}
+.cli b{font-size:20px}.cli small{color:var(--mut);display:block;margin-top:4px;font-size:15px;line-height:1.45}
+.cli .total{color:var(--gn);font-weight:900}
+.clirow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.clirow button{padding:14px 4px;font-size:15px}
+.wa{background:#25d366;color:#02140a}.newride{background:var(--cy);color:#001318}
 .minirow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}
-.minirow button{padding:10px 2px;font-size:12px;background:#12222e;color:#dff8ff;border:1px solid rgba(0,229,255,.35)}
-.addcli{background:linear-gradient(90deg,#fff200,var(--yl));color:#000;box-shadow:0 0 20px rgba(255,230,0,.55);margin:10px 0}
-.chip{display:none;background:rgba(255,230,0,.14);border:1px solid var(--yl);color:#fff7ae;padding:9px 12px;margin:8px 0;font-weight:800}
+.minirow button{padding:11px 2px;font-size:13px;background:#162b3d;color:#eaf9ff}
+.addcli{background:linear-gradient(90deg,#fff200,#ffb300);color:#000;font-size:19px;padding:19px;margin:8px 0 4px;box-shadow:0 0 20px rgba(255,230,0,.45)}
+.chip{display:none;background:rgba(255,230,0,.14);border:1px solid var(--yl);color:#fff7ae;padding:10px 12px;border-radius:12px;margin:8px 0;font-weight:800}
 .hidden{display:none}
+.bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:70;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px 10px calc(10px + env(safe-area-inset-bottom));background:rgba(3,10,18,.96);border-top:1px solid var(--line);backdrop-filter:blur(10px)}
+.bottomnav button{background:transparent;color:var(--mut);border:1px solid transparent;border-radius:14px;padding:10px 2px;font-size:12px;line-height:1.25}
+.bottomnav button .ic{display:block;font-size:24px;margin-bottom:2px}
+.bottomnav button.on{background:rgba(0,229,255,.16);color:#fff;border-color:var(--cy);box-shadow:0 0 16px rgba(0,229,255,.35)}
+.bottomnav button.clientsnav{color:var(--yl)}
+.bottomnav button.clientsnav.on{background:rgba(255,230,0,.18);border-color:var(--yl);color:#fff}
 </style>
 </head>
 <body>
-<div class="top"><img src="assets/icon-192.png" alt="Diário do Motoqueiro"><div><h1>Diário do<br><span>Motoqueiro</span></h1></div></div>
-<div class="sys"><span><span class="dot"></span> Sistema online</span><span id="clock">--:--:--</span><span>Avaré · SP</span></div>
+<div class="top"><img src="assets/icon-192.png" alt=""><div><h1>Diário do<br><span>Motoqueiro</span></h1></div></div>
+<div class="sys"><span><span class="dot"></span> Online</span><span id="clock">--:--</span><span>Avaré · SP</span></div>
 
+<section class="view on" id="view-inicio">
 <button id="installBtn" class="install">⬇️ Baixar / Instalar aplicativo</button>
-
-<div class="tabs">
-<button data-period="dia" class="on">Hoje</button>
-<button data-period="semana">Semana</button>
-<button data-period="mes">Mês</button>
-</div>
-
-<div class="card">
-<div class="hudlabel">◢ Líquido do período</div>
-<div class="liquido" id="liquido">R$ 0,00</div><div class="gauge"><i></i></div>
+<div class="tabs"><button data-period="dia" class="on">Hoje</button><button data-period="semana">Semana</button><button data-period="mes">Mês</button></div>
+<div class="card"><div class="hudlabel">Líquido do período</div><div class="liquido" id="liquido">R$ 0,00</div>
 <div class="grid">
 <div><small>Corridas (bruto)</small><b id="bruto">R$ 0,00</b></div>
 <div><small>Comissão 10%</small><b id="comissao">R$ 0,00</b></div>
 <div><small>Saídas</small><b id="saidas">R$ 0,00</b></div>
 <div><small>Pix / Dinheiro</small><b id="pixdin" style="font-size:15px">R$ 0 / R$ 0</b></div>
-</div>
-</div>
-
+</div></div>
 <button id="micBtn" class="mic">🎤 Falar lançamento</button>
-<p class="sub" id="voiceHint">Ex.: “corrida centro para o Plimec quinze reais pix” ou “gasolina cinquenta reais”.</p>
+<p class="sub">Ex.: “corrida centro para o Plimec quinze reais pix” ou “gasolina cinquenta reais”.</p>
+<div class="row"><button onclick="openForm('corrida')">🏍️ Corrida</button><button onclick="openForm('saida')">💸 Saída</button><button onclick="openForm('manutencao')">🔧 Manutenção</button></div>
+<button class="bigclients" onclick="showView('clientes')">👥 Clientes<small>Nome, WhatsApp e endereço de quem chama sempre</small></button>
+</section>
 
-<div class="row">
-<button onclick="openForm('corrida')">🏍️ Corrida</button>
-<button onclick="openForm('saida')">💸 Saída</button>
-<button onclick="openForm('manutencao')">🔧 Manutenção</button>
-</div>
-
-
-<div class="card">
-<h2>Clientes</h2>
-<input id="cliSearch" type="search" placeholder="🔎 Buscar cliente pelo nome, bairro ou telefone">
+<section class="view" id="view-clientes">
+<h2>👥 Clientes</h2>
+<p class="sub">Salve nome, WhatsApp e <b>endereço completo</b> de cada cliente. Depois é só tocar para chamar ou registrar a corrida.</p>
 <button class="addcli" onclick="openClientForm()">➕ Cadastrar cliente</button>
+<input id="cliSearch" type="search" placeholder="🔎 Buscar por nome, bairro, endereço ou telefone">
 <div id="cliList"></div>
-</div>
+</section>
 
-<div class="card">
-<h2>Histórico</h2>
-<div id="list"></div>
-</div>
-
-<div class="card">
-<h2>Apagar histórico</h2>
+<section class="view" id="view-historico">
+<h2>🧾 Histórico</h2>
+<div class="card"><div id="list"></div></div>
+<div class="card"><h2>Apagar histórico</h2>
 <button class="danger" onclick="askClear('dia')">Zerar dia</button>
 <button class="danger" onclick="askClear('semana')">Zerar semana</button>
 <button class="danger" onclick="askClear('mes')">Zerar mês</button>
-<button class="danger" onclick="askClear('tudo')">Apagar tudo</button>
-</div>
+<button class="danger" onclick="askClear('tudo')">Apagar tudo</button></div>
+</section>
+
+<section class="view" id="view-manutencao">
+<h2>🔧 Manutenção</h2>
+<p class="sub">Óleo, pneu, relação, freio — com km e próxima troca.</p>
+<button class="mic" onclick="openForm('manutencao')">➕ Nova manutenção</button>
+<div class="card"><div id="manutList"></div></div>
+</section>
+
+<nav class="bottomnav">
+<button data-view="inicio" class="on" onclick="showView('inicio')"><span class="ic">🏠</span>Início</button>
+<button data-view="clientes" class="clientsnav" onclick="showView('clientes')"><span class="ic">👥</span>Clientes</button>
+<button data-view="historico" onclick="showView('historico')"><span class="ic">🧾</span>Histórico</button>
+<button data-view="manutencao" onclick="showView('manutencao')"><span class="ic">🔧</span>Manutenção</button>
+</nav>
 
 <div class="modal" id="formModal"><div class="sheet">
 <h2 id="formTitle">Lançamento</h2>
@@ -180,7 +156,7 @@ label{color:#8fb9c9;font-size:12px;letter-spacing:.14em;text-transform:uppercase
 <h2 id="clientTitle">Novo cliente</h2>
 <label>Nome</label><input id="cNome" placeholder="Ex.: Maria do Centro">
 <label>Telefone / WhatsApp</label><input id="cTel" type="tel" inputmode="tel" placeholder="(14) 99999-9999">
-<label>Endereço / bairro</label><input id="cEnd" placeholder="Ex.: Rua X, 123 — Plimec">
+<label>Endereço completo / bairro</label><input id="cEnd" placeholder="Ex.: Rua Alaíde Cláudio, 123 — Jardim Tropical">
 <label>Observação</label><input id="cObs" placeholder="Ex.: paga no Pix, portão azul">
 <button class="save" onclick="saveClient()">Salvar cliente</button>
 <button class="cancel" onclick="closeModal('clientModal')">Cancelar</button>
@@ -202,7 +178,6 @@ label{color:#8fb9c9;font-size:12px;letter-spacing:.14em;text-transform:uppercase
 </div></div>
 
 <div id="toast"></div>
-
 <script>
 const KEY='diario-motoqueiro-v1';
 let entries=[]; try{entries=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){entries=[]}
@@ -253,7 +228,12 @@ function saveEntry(){
  if(formType==='corrida'&&!desc&&($('fOrigem').value||$('fDestino').value))desc=$('fOrigem').value.trim()+' → '+$('fDestino').value.trim();
  if(!desc)desc=formType;
  entries.push({id:Date.now(),ts:Date.now(),type:formType,clientId:formType==='corrida'?formClientId:null,desc,origem:$('fOrigem').value.trim(),destino:$('fDestino').value.trim(),pagamento:formType==='corrida'?$('fPag').value:'',valor,km:$('fKm').value,proxKm:$('fProx').value});
- persist();closeModal('formModal');render();renderClients();toast('Salvo! ✅');
+ persist();closeModal('formModal');
+function showView(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='view-'+v));document.querySelectorAll('.bottomnav button').forEach(b=>b.classList.toggle('on',b.dataset.view===v));window.scrollTo(0,0)}
+function renderManut(){const m=entries.filter(e=>e.type==='manutencao').sort((a,b)=>b.ts-a.ts);const el=$('manutList');if(el)el.innerHTML=m.length?m.map(e=>`<div class="item"><div><b>🔧 ${escapeHtml(e.desc||'Manutenção')}</b><small>${new Date(e.ts).toLocaleString('pt-BR')}${e.km?' • '+e.km+' km':''}${e.proxKm?' • próxima troca: '+e.proxKm+' km':''}</small></div><div class="neg">- ${money(e.valor)}</div></div>`).join(''):'<p class="sub">Nenhuma manutenção registrada ainda.</p>'}
+const _render=render;render=function(){_render();renderManut()};
+render();renderClients();
+toast('Salvo! ✅');
 }
 function askClear(p){
  confirmAction=null;clearTarget=p;
@@ -379,7 +359,12 @@ $('installBtn').onclick=async()=>{
 };
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 setInterval(()=>{const c=$('clock');if(c)c.textContent=new Date().toLocaleTimeString('pt-BR')},1000);
+
+function showView(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='view-'+v));document.querySelectorAll('.bottomnav button').forEach(b=>b.classList.toggle('on',b.dataset.view===v));window.scrollTo(0,0)}
+function renderManut(){const m=entries.filter(e=>e.type==='manutencao').sort((a,b)=>b.ts-a.ts);const el=$('manutList');if(el)el.innerHTML=m.length?m.map(e=>`<div class="item"><div><b>🔧 ${escapeHtml(e.desc||'Manutenção')}</b><small>${new Date(e.ts).toLocaleString('pt-BR')}${e.km?' • '+e.km+' km':''}${e.proxKm?' • próxima troca: '+e.proxKm+' km':''}</small></div><div class="neg">- ${money(e.valor)}</div></div>`).join(''):'<p class="sub">Nenhuma manutenção registrada ainda.</p>'}
+const _render=render;render=function(){_render();renderManut()};
 render();renderClients();
+
 </script>
 </body>
 </html>
